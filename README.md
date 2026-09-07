@@ -1,15 +1,17 @@
 # Selected job-list maintenance kit
 
+A 100-distinct-link owner cloud test completed in about 32 seconds; a 500-result cloud run is unproven. Default batches are therefore 100. No p95 or customer accuracy claim is made.
+
 **For a job-board operator or automation agency reviewing a saved shortlist:** turn your
 CSV and Actor exports into an evidence-backed HTML review queue, then repeat the same
-selected check in a new cycle. [Preview the fictional review output](fixtures/maintenance-demo.html).
+selected check in a new cycle. [Download the fictional HTML review](fixtures/maintenance-demo.html) and open it locally.
 
-Version 1.3.0 adds `maintenance_review.py`. It preserves absence, unknowns and unchecked
+Version 1.3.1 includes `maintenance_review.py`. It preserves absence, unknowns and unchecked
 rows for review, compares a previous cycle when supplied, and never removes a job.
 The paid check establishes ATS posting membership, not application-page liveness or hiring intent.
 
-**Cost fit:** 250 resolved links weekly for four cycles cost $5.0002; 500 cost $10.0002.
-A 10,000-link list checked daily for 30 days costs $1,500.03 when split into 500-link
+**Cost fit:** At default 100-link batches, 250 resolved links weekly for four cycles cost $5.0006; 500 cost $10.001.
+A 10,000-link list checked daily for 30 days costs $1,500.15 when split into 100-link
 batches. Full-board or bulk refresh users should compare direct ATS APIs and incremental
 feed suppliers before choosing this per-link service. Start fees assume default memory.
 
@@ -60,8 +62,8 @@ UTF-8 and UTF-8 with BOM are supported. Add `--delimiter semicolon` or `--delimi
 for other spreadsheet exports. Duplicate column headers are rejected.
 
 Preparation removes query strings and fragments, deduplicates provider/board/posting
-identities, and creates numbered `input-001.json` batches with at most 500 postings from
-20 boards each. `manifest.json` maps source records to checks. Other CSV columns are
+identities, and creates numbered `input-001.json` batches with at most 100 postings by default from
+20 boards each. `--batch-size` allows 1 through 500; larger accepted input is not a promise that all results finish before the runtime limit. `manifest.json` maps source records to checks. Other CSV columns are
 excluded from upload files; rejected URLs remain local as record numbers and reasons.
 
 The helper supports public Greenhouse, Lever, Ashby and SmartRecruiters URLs. It does not discover jobs,
