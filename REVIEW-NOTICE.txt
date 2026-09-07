@@ -1,1 +1,1 @@
-ClearSignal Tools CSV helper, MIT licensed. Only the reviewed public allowlist is included. Fictional fixtures are not live provider or customer evidence. This helper makes no network requests or paid runs.
+ClearSignal Tools CSV helper, MIT licensed. Only the reviewed public allowlist is included. Fictional fixtures are not live provider or customer evidence. Preparation, reconciliation and fictional fixtures run offline. The optional run_batch.py start command makes an explicitly capped paid Actor call.

@@ -4,8 +4,9 @@ Turn an existing spreadsheet of employer job links into deduplicated checks, the
 the results back to your original rows. For job-board operators and recruiting researchers
 who already maintain public Greenhouse, Lever or Ashby posting URLs.
 
-**The helper runs locally for free. It makes no network requests, starts no Actor runs,
-and needs no API token.** Live checks are a separate, optional step in
+**Preparation, reconciliation and the demo run locally for free, without a token or network.**
+The optional `run_batch.py start` command authenticates with your own Apify token and starts
+one explicitly capped live run. Live checks use
 [ClearSignal Job Posting Verifier](https://apify.com/clearsignaltools/job-posting-verifier).
 
 ## See the workflow without spending anything
@@ -62,7 +63,36 @@ partial results, so never join by output position.
 
 ## Reconcile exported results
 
-Export each batch's dataset as a JSON array, then run:
+### Optional: download results through the API
+
+Version 1.1.0 adds a resumable API workflow. First set `APIFY_TOKEN` privately in your
+terminal environment using your own Apify account token; never put it in a command argument,
+CSV, repository or support message. Check the Actor's current pricing before starting.
+
+```sh
+python run_batch.py start prepared/input-001.json --state prepared/run-001.json --out results-001.json --max-charge-usd 0.006
+```
+
+This example deliberately funds a very small trial, so a larger input can return partial
+results. Choose a cap appropriate to your intended batch. The helper permits $0.006–$5
+per explicit start, uses 128 MB and a 60-second Actor timeout, and creates no schedule.
+It sends only `jobUrls`. Your CSV's other columns stay local.
+
+The saved state records the run ID. If polling times out or a download fails, resume it:
+
+```sh
+python run_batch.py resume --state prepared/run-001.json --out results-001.json
+```
+
+Resume reads that same run; it never starts another paid run. If the initial POST response
+was lost, the state says `START_UNCONFIRMED`. Inspect your Apify runs before starting again:
+the service may have accepted the first request. Do not delete the state and blindly retry.
+Failed/aborted runs can still have partial results; reconcile them below. Keep a new state
+and output path for each intended check cycle. The token is never saved by this helper.
+
+### Join results back to your records
+
+Export each batch's dataset as a JSON array, or use the API-downloaded JSON above, then run:
 
 ```sh
 python reconcile_results.py prepared/manifest.json results-001.json --out review.json
