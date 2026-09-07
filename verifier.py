@@ -40,8 +40,21 @@ def identify(url):
         provider = 'ashby' if host == 'jobs.ashbyhq.com' else ('lever_eu' if '.eu.' in host else 'lever')
         board, posting = parts[:2]
         posting = posting.lower()
+    elif host == 'jobs.smartrecruiters.com':
+        # Some exports accidentally retain the API-only /postings/ segment.
+        # Recover identity from that explicit shape, never infer expiry from its HTTP status.
+        if len(parts) == 3 and parts[1] == 'postings':
+            board, value = parts[0], parts[2]
+        elif len(parts) == 2:
+            board, value = parts
+        else:
+            raise ValueError('Expected a SmartRecruiters company/posting-id URL')
+        match = re.fullmatch(r'([0-9]{1,30})(?:-[^/]+)?', value, re.ASCII)
+        if not match:
+            raise ValueError('Expected a numeric SmartRecruiters posting identifier')
+        provider, posting = 'smartrecruiters', match.group(1)
     else:
-        raise ValueError('Supported hosts: Greenhouse, Lever and Ashby public job boards')
+        raise ValueError('Supported hosts: Greenhouse, Lever, Ashby and SmartRecruiters public job boards')
     if not TOKEN.fullmatch(board):
         raise ValueError('Invalid board identifier')
     return provider, board, posting
@@ -139,6 +152,29 @@ def load_board(provider, board, fetch=fetch_json):
         if not isinstance(data, dict) or not isinstance(data.get('jobs'), list) or data.get('hasMore'):
             raise Unverifiable('Unexpected or incomplete Ashby response')
         jobs = data['jobs']
+    elif provider == 'smartrecruiters':
+        endpoint = f'https://api.smartrecruiters.com/v1/companies/{board}/postings'
+        jobs, total = [], None
+        for page in range(20):
+            data = fetch(f'{endpoint}?limit=100&offset={len(jobs)}')
+            if not isinstance(data, dict) or not isinstance(data.get('content'), list):
+                raise Unverifiable('Unexpected SmartRecruiters response schema')
+            count = data.get('totalFound')
+            if (type(count) is not int or not 0 <= count <= 2000 or
+                    type(data.get('offset')) is not int or data['offset'] != len(jobs) or
+                    type(data.get('limit')) is not int or not 1 <= data['limit'] <= 100 or
+                    len(data['content']) > data['limit']):
+                raise Unverifiable('SmartRecruiters response completeness could not be established')
+            if total is not None and count != total:
+                raise Unverifiable('SmartRecruiters board changed during pagination')
+            total = count
+            jobs.extend(data['content'])
+            if len(jobs) == total:
+                break
+            if not data['content'] or len(jobs) > total:
+                raise Unverifiable('Incomplete SmartRecruiters pagination')
+        else:
+            raise Unverifiable('SmartRecruiters pagination limit reached; no absence verdict issued')
     else:
         raise Unverifiable('Unsupported provider')
     index = {}
@@ -157,15 +193,20 @@ def load_board(provider, board, fetch=fetch_json):
             if type(jid) not in (str, int) or not str(jid):
                 raise Unverifiable('Missing posting identity in provider response')
             jid = str(jid).lower()
+        if provider == 'smartrecruiters':
+            company = job.get('company')
+            if (not re.fullmatch(r'[0-9]{1,30}', jid, re.ASCII) or
+                    not isinstance(company, dict) or company.get('identifier') != board):
+                raise Unverifiable('SmartRecruiters posting identity is missing or inconsistent')
         if jid in index:
             raise Unverifiable('Duplicate posting identities; board may be incomplete')
-        title = job.get('text') if provider.startswith('lever') else job.get('title')
+        title = job.get('text') if provider.startswith('lever') else job.get('name') if provider == 'smartrecruiters' else job.get('title')
         categories = job.get('categories') or {}
         if provider.startswith('lever') and not isinstance(categories, dict):
             raise Unverifiable('Malformed location metadata in Lever response')
         location = categories.get('location') if provider.startswith('lever') else job.get('location')
         if isinstance(location, dict):
-            location = location.get('name')
+            location = location.get('fullLocation') or location.get('city') if provider == 'smartrecruiters' else location.get('name')
         index[jid] = {'title': title, 'location': location, 'listed': job.get('isListed', True)}
     return index, endpoint
 
@@ -206,6 +247,10 @@ def iter_verify(urls, fetch=fetch_json):
                     cache[key] = str(e)
             result = cache[key]
             row.update(provider=provider, board=board, postingId=posting)
+            if provider == 'smartrecruiters':
+                row.update(canonicalJobUrl=f'https://jobs.smartrecruiters.com/{board}/{posting}',
+                           canonicalUrlBasis='Provider URL format; public page liveness is not separately checked',
+                           inputUrlCorrection='Removed API-only postings path segment' if '/postings/' in urllib.parse.urlsplit(url).path else None)
             if isinstance(result, str):
                 row.update(status='unknown', reason=result)
             else:

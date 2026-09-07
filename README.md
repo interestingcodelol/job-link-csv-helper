@@ -2,7 +2,7 @@
 
 Turn an existing spreadsheet of employer job links into deduplicated checks, then join
 the results back to your original rows. For job-board operators and recruiting researchers
-who already maintain public Greenhouse, Lever or Ashby posting URLs.
+who already maintain public Greenhouse, Lever, Ashby or SmartRecruiters posting URLs.
 
 **Preparation, reconciliation and the demo run locally for free, without a token or network.**
 The optional `run_batch.py start` command authenticates with your own Apify token and starts
@@ -45,8 +45,29 @@ identities, and creates numbered `input-001.json` batches with at most 500 posti
 20 boards each. `manifest.json` maps source records to checks. Other CSV columns are
 excluded from upload files; rejected URLs remain local as record numbers and reasons.
 
-The helper supports public Greenhouse, Lever and Ashby URLs. It does not discover jobs,
+The helper supports public Greenhouse, Lever, Ashby and SmartRecruiters URLs. It does not discover jobs,
 resolve LinkedIn or Indeed URLs, or support custom employer domains and login-only boards.
+
+### SmartRecruiters links that look expired
+
+Version 1.2.0 recognizes both `https://jobs.smartrecruiters.com/Company/123456789`
+and the malformed `https://jobs.smartrecruiters.com/Company/postings/123456789` shape.
+These are fictional identifiers. Both map to one check when they identify the same job.
+The first supplied URL is retained for joining; the helper does not rewrite your CSV.
+
+In the paid Actor's JSON export, inspect `canonicalJobUrl`, `canonicalUrlBasis` and
+`inputUrlCorrection`. For the recognized malformed path, the Actor checks membership
+in the employer's public API and returns the provider's canonical URL format. It does
+not separately test that public page or prove that the employer is actively hiring.
+The reconciliation report retains the source-row mapping and membership decision;
+canonical-link fields remain in the original Actor export for your review.
+
+For example, the September 7 owner smoke test found a posting in ScalableGmbH's 94-row
+board despite the extra `/postings/` segment. That is a dated technical observation,
+not a promise the posting remains listed. Try the
+[SmartRecruiters saved-link example](https://apify.com/clearsignaltools/job-posting-verifier/examples/smartrecruiters-saved-link-check)
+with your own saved link. A `not_listed` result requires review; incomplete or empty
+boards return `unknown`. No new result fee applies for canonical-link evidence.
 
 ## Optionally check a small batch on Apify
 
