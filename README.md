@@ -1,4 +1,23 @@
-# Job link CSV helper
+# Selected job-list maintenance kit
+
+**For a job-board operator or automation agency reviewing a saved shortlist:** turn your
+CSV and Actor exports into an evidence-backed HTML review queue, then repeat the same
+selected check in a new cycle. [Preview the fictional review output](fixtures/maintenance-demo.html).
+
+Version 1.3.0 adds `maintenance_review.py`. It preserves absence, unknowns and unchecked
+rows for review, compares a previous cycle when supplied, and never removes a job.
+The paid check establishes ATS posting membership, not application-page liveness or hiring intent.
+
+**Cost fit:** 250 resolved links weekly for four cycles cost $5.0002; 500 cost $10.0002.
+A 10,000-link list checked daily for 30 days costs $1,500.03 when split into 500-link
+batches. Full-board or bulk refresh users should compare direct ATS APIs and incremental
+feed suppliers before choosing this per-link service. Start fees assume default memory.
+
+## One small trial
+
+Open the [capped one-link example](https://apify.com/clearsignaltools/job-posting-verifier/examples/smartrecruiters-saved-link-check),
+replace the link with your supported public ATS URL, and run it with the $0.006 cap.
+Then use your own selected CSV with the commands below. No schedule is created.
 
 Turn an existing spreadsheet of employer job links into deduplicated checks, then join
 the results back to your original rows. For job-board operators and recruiting researchers
@@ -131,6 +150,32 @@ record number including the header, not physical line number when a cell spans l
 Keep your CSV, manifest and exports private.
 
 ## Repeat use and support
+
+### Produce the operator's review queue
+
+After preparing your CSV and downloading a check cycle's results:
+
+```sh
+python maintenance_review.py prepared/manifest.json results-001.json --out cycle-01-review
+```
+
+Open `cycle-01-review/review.html`. `review.json` contains a `reviewQueue` for manual
+triage, provenance, timestamps, and `nextRefreshUrls`. The original numbered inputs
+already respect the Actor's 500-URL/20-board limits; reuse those in the next cycle.
+Do not pass a combined refresh list exceeding those limits as a single run.
+
+For the next cycle, save each explicit capped run under new state/result paths. Compare
+only exports for the same selected CSV manifest:
+
+```sh
+python maintenance_review.py prepared/manifest.json cycle-02-results.json --previous results-001.json --out cycle-02-review
+```
+
+An observation changing from `listed` to `not_listed` is a review item, not a deletion
+instruction. Conflicting, stale, future-dated and incomplete results remain visible.
+The previous export is local input, not authenticated historical proof. CSV row identifiers
+are preserved even when duplicates share one paid check. No Supabase/Sheets credentials
+are needed: export the `apply_url` column, use the kit, and inspect the queue before any edit.
 
 Keep each check cycle in a separate directory and retain its observation timestamps.
 You may schedule the Actor in your own Apify account, with a cap for every run. This
