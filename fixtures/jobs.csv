@@ -1,0 +1,5 @@
+record_id,apply_url,notes
+job-001,https://job-boards.greenhouse.io/demo/jobs/1001?utm_source=fixture,fictional listed example
+job-001-copy,https://job-boards.greenhouse.io/demo/jobs/1001?ref=duplicate,duplicate identity
+job-002,https://jobs.lever.co/demo/00000000-0000-0000-0000-000000000001,fictional partial-run example
+job-003,https://example.com/jobs/3,unsupported example

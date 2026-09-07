@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "csvLine": 2,
+      "url": "https://job-boards.greenhouse.io/demo/jobs/1001",
+      "action": "retain",
+      "status": "listed",
+      "observedAt": "2026-09-07T04:45:00+00:00",
+      "finding": "currently_listed"
+    },
+    {
+      "csvLine": 3,
+      "url": "https://job-boards.greenhouse.io/demo/jobs/1001",
+      "action": "retain",
+      "status": "listed",
+      "observedAt": "2026-09-07T04:45:00+00:00",
+      "finding": "currently_listed"
+    },
+    {
+      "csvLine": 4,
+      "url": "https://jobs.lever.co/demo/00000000-0000-0000-0000-000000000001",
+      "action": "review",
+      "status": null,
+      "finding": "not_checked"
+    },
+    {
+      "csvLine": 5,
+      "status": "unsupported",
+      "finding": "input_rejected",
+      "action": "review"
+    }
+  ],
+  "counts": {
+    "currently_listed": 2,
+    "not_checked": 1,
+    "input_rejected": 1
+  },
+  "unmatchedResultRows": 0,
+  "generatedAt": "2026-09-07T05:00:00+00:00",
+  "maxAgeHours": 24,
+  "sourceRows": 4,
+  "limits": "Local reconciliation only; no jobs changed or deleted. Input evidence is not independently authenticated. Retain means listed at observation time, not verified hiring intent. CSV identifiers are logical record numbers including the header, not physical lines in multiline CSV."
+}

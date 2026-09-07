@@ -1,0 +1,95 @@
+# Job link CSV helper
+
+Turn an existing spreadsheet of employer job links into deduplicated checks, then join
+the results back to your original rows. For job-board operators and recruiting researchers
+who already maintain public Greenhouse, Lever or Ashby posting URLs.
+
+**The helper runs locally for free. It makes no network requests, starts no Actor runs,
+and needs no API token.** Live checks are a separate, optional step in
+[ClearSignal Job Posting Verifier](https://apify.com/clearsignaltools/job-posting-verifier).
+
+## See the workflow without spending anything
+
+Download and extract the [latest release](https://github.com/interestingcodelol/job-link-csv-helper/releases/latest),
+install Python 3.12 or later, open a terminal in the extracted folder, and run:
+
+```sh
+python run_fixture.py
+```
+
+On Windows, `py -3.12` can be used in place of `python`. No packages need installing.
+The included sample is fictional. It demonstrates four source records mapping to two
+unique checks, with duplicate records preserved and missing results marked `not_checked`.
+Open `fixtures/expected-review.json` to inspect the complete review output.
+
+| Evidence returned | What your workflow should do |
+| --- | --- |
+| `listed` | Retain the observation; it is not proof of hiring intent. |
+| `not_listed` or `unlisted` | Review provider evidence before changing a listing. |
+| `unknown` | Review or retry later; provider uncertainty is not closure. |
+| No matching result | Treat as `not_checked`, never as a closed job. |
+
+## Prepare your own CSV
+
+```sh
+python prepare_csv.py jobs.csv --column apply_url --out prepared
+```
+
+Replace `apply_url` with your actual URL column. Use a new output directory. Comma,
+UTF-8 and UTF-8 with BOM are supported. Add `--delimiter semicolon` or `--delimiter tab`
+for other spreadsheet exports. Duplicate column headers are rejected.
+
+Preparation removes query strings and fragments, deduplicates provider/board/posting
+identities, and creates numbered `input-001.json` batches with at most 500 postings from
+20 boards each. `manifest.json` maps source records to checks. Other CSV columns are
+excluded from upload files; rejected URLs remain local as record numbers and reasons.
+
+The helper supports public Greenhouse, Lever and Ashby URLs. It does not discover jobs,
+resolve LinkedIn or Indeed URLs, or support custom employer domains and login-only boards.
+
+## Optionally check a small batch on Apify
+
+Open [Job Posting Verifier](https://apify.com/clearsignaltools/job-posting-verifier), select
+JSON input, and paste a numbered input file. Set a maximum run charge before starting.
+For the first trial, use the [one-link example](https://apify.com/clearsignaltools/job-posting-verifier/examples/job-link-check-quick-start),
+which has a $0.006 cap. You control whether to start it.
+
+At the published base price, resolved checks cost $0.005 each plus a $0.00005 start event
+at default memory: 100 resolved checks are $0.50005; 500 are $2.50005. Check current Store
+pricing first. `unknown` and `unsupported` have no result fee, but the start fee applies.
+Customer account allowances and charges are governed by Apify. A smaller cap can return
+partial results, so never join by output position.
+
+## Reconcile exported results
+
+Export each batch's dataset as a JSON array, then run:
+
+```sh
+python reconcile_results.py prepared/manifest.json results-001.json --out review.json
+```
+
+For multiple batches, pass all result files from the same check cycle before `--out`.
+The output file must be new. Original duplicate source records are preserved. Missing
+results are `not_checked`; stale observations, future timestamps and conflicting exports
+require review. Exact duplicate exports are harmless. The default stale threshold is
+24 hours; `--max-age-hours` accepts another positive threshold.
+
+The helper never changes your job records and does not authenticate supplied exports.
+It writes JSON, so spreadsheet formulas are not executed. `csvLine` means logical CSV
+record number including the header, not physical line number when a cell spans lines.
+Keep your CSV, manifest and exports private.
+
+## Repeat use and support
+
+Keep each check cycle in a separate directory and retain its observation timestamps.
+You may schedule the Actor in your own Apify account, with a cap for every run. This
+helper creates no schedule and stores no credentials. Repeated live checks can incur
+charges; do not treat the local fixture as evidence of provider reliability or earnings.
+
+For helper bugs, use this repository's Issues tab with a minimal fictional input and
+the command/error. For Actor issues, use its Apify Issues tab and a public example/run ID.
+Never include tokens, applicant data or private customer exports.
+
+Published by ClearSignal Tools, the developer of the linked paid Actor. No customer
+endorsement or accuracy guarantee is implied. MIT license; see LICENSE. File checksums
+are included in the release archive.

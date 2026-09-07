@@ -1,0 +1,1 @@
+ClearSignal Tools CSV helper, MIT licensed. Only the reviewed public allowlist is included. Fictional fixtures are not live provider or customer evidence. This helper makes no network requests or paid runs.
