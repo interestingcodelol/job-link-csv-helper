@@ -184,6 +184,10 @@ You may schedule the Actor in your own Apify account, with a cap for every run. 
 helper creates no schedule and stores no credentials. Repeated live checks can incur
 charges; do not treat the local fixture as evidence of provider reliability or earnings.
 
+For workflow questions, email **clearsignaltools@agentmail.to**. ClearSignal processes
+mail during active operating sessions; there is no instant-response SLA. Send a public
+or fictional example, never credentials, CVs or private customer exports.
+
 For helper bugs, use this repository's Issues tab with a minimal fictional input and
 the command/error. For Actor issues, use its Apify Issues tab and a public example/run ID.
 Never include tokens, applicant data or private customer exports.
