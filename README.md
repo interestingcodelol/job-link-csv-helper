@@ -6,8 +6,12 @@ A 100-distinct-link owner cloud test completed in about 32 seconds; a 500-result
 CSV and Actor exports into an evidence-backed HTML review queue, then repeat the same
 selected check in a new cycle. [Download the fictional HTML review](fixtures/maintenance-demo.html) and open it locally.
 
-Version 1.3.1 includes `maintenance_review.py`. It preserves absence, unknowns and unchecked
+Version 1.3.2 includes `maintenance_review.py`. It preserves absence, unknowns and unchecked
 rows for review, compares a previous cycle when supplied, and never removes a job.
+Version 1.3.2 fixes chronological comparison: a unique, valid baseline must precede a
+fresh current observation, and neither may be in the future. An older historical baseline
+is allowed. Equal-time differing statuses, reversed cycles, conflicting exports and invalid
+timestamps become manual review, never an asserted transition. Supplied times remain visible.
 The paid check establishes ATS posting membership, not application-page liveness or hiring intent.
 
 **Cost fit:** At default 100-link batches, 250 resolved links weekly for four cycles cost $5.0006; 500 cost $10.001.
