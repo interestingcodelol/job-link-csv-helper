@@ -1,5 +1,22 @@
 # Selected job-list maintenance kit
 
+## Repeat reviews without local CSV processing
+
+If you already have selected employer URLs, use the
+[saved cloud-review example](https://apify.com/clearsignaltools/job-posting-verifier/examples/selected-list-cloud-review).
+Enable `createReview`, save your own Apify task and read the HTML/JSON review in each run's
+Output. Repeat from that task or explicitly opt into an Apify schedule; your computer and
+ClearSignal's owner are not needed for customer execution. The report is a current snapshot,
+not an automatic historical change or removal decision. Failed/missing checks stay in review.
+
+At most 100 unique URLs in review mode. Pricing remains $0.005 per resolved check plus a
+$0.00005 minimum start: 50 fully resolved links in four monthly runs cost $1.00020. Every
+run is billed; schedules need explicit limits and activation. The five-input example has
+a $0.026/run cap and deliberate uncertainty cases. No schedule is enabled for you.
+This local helper remains useful for preparing a CSV or comparing supplied historical exports.
+
+
+
 A 100-distinct-link owner cloud test completed in about 32 seconds; a 500-result cloud run is unproven. Default batches are therefore 100. No p95 or customer accuracy claim is made.
 
 **For a job-board operator or automation agency reviewing a saved shortlist:** turn your
